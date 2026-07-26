@@ -1,0 +1,38 @@
+workflows:
+  ios-unsigned-workflow:
+    name: Build iOS pour Sideloadly (Non signé)
+    max_build_duration: 60
+    instance_type: mac_mini_m2 # Utilise les serveurs Apple Silicon de Codemagic
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - gemini_env # Groupe de variables d'environnement (à créer sur Codemagic avec votre clé GEMINI_API_KEY)
+    
+    scripts:
+      - name: Désactiver la signature de code (Code Signing)
+        script: |
+          # Cette étape est cruciale pour générer un fichier compatible avec Sideloadly sans certificat développeur payant.
+          sed -i '' 's/CODE_SIGN_IDENTITY = "iPhone Developer";/CODE_SIGN_IDENTITY = "";/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual;/g' ios/Runner.xcodeproj/project.pbxproj
+          
+      - name: Télécharger les dépendances Flutter
+        script: |
+          flutter packages pub get
+          
+      - name: Compiler le code natif iOS (sans signature)
+        script: |
+          # On injecte la clé API Gemini de manière sécurisée pendant la compilation
+          flutter build ios --release --no-codesign --dart-define=GEMINI_API_KEY=$GEMINI_API_KEY
+          
+      - name: Packager en format .ipa pour Sideloadly
+        script: |
+          # Flutter génère un dossier .app quand on ne signe pas. On doit le zipper dans un dossier "Payload" pour faire un .ipa
+          mkdir -p build/ios/iphoneos/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/iphoneos/Payload/
+          cd build/ios/iphoneos
+          zip -q -r app.ipa Payload
+          
+    artifacts:
+      - build/ios/iphoneos/app.ipa
