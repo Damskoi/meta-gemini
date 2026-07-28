@@ -21,6 +21,10 @@ workflows:
         script: |
           flutter packages pub get
           
+      - name: Générer l'icône de l'application
+        script: |
+          dart run flutter_launcher_icons
+          
       - name: Compiler le code natif iOS (sans signature)
         script: |
           # On injecte la clé API Gemini de manière sécurisée pendant la compilation
