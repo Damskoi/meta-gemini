@@ -87,5 +87,17 @@
 	<array>
 		<string>com.meta.ar.wearable</string>
 	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Cette application utilise le réseau local pour se connecter aux lunettes Meta.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_meta-wearable._tcp</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-peripheral</string>
+		<string>external-accessory</string>
+		<string>bluetooth-central</string>
+	</array>
 </dict>
 </plist>
